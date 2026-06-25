@@ -1,0 +1,17 @@
+[
+  {"name": "nginx", "header": "server: nginx", "header": "server: openresty", "priority": 1},
+  {"name": "Apache", "header": "server: apache", "header": "server: Apache", "url_path": "/icons/", "priority": 1},
+  {"name": "IIS", "header": "server: microsoft-iis", "header": "x-powered-by: ASP.NET", "url_path": "/iisstart.htm", "priority": 1},
+  {"name": "Caddy", "header": "server: caddy", "priority": 1},
+  {"name": "Tomcat", "header": "server: tomcat", "url_path": "/examples/", "priority": 2},
+  {"name": "Jetty", "header": "server: jetty", "priority": 2},
+  {"name": "Node.js", "header": "x-powered-by: Express", "priority": 2},
+  {"name": "Gunicorn", "header": "server: gunicorn", "priority": 2},
+  {"name": "uWSGI", "header": "server: uwsgi", "priority": 2},
+  {"name": "OpenResty", "header": "server: openresty", "priority": 2},
+  {"name": "Lighttpd", "header": "server: lighttpd", "priority": 2},
+  {"name": "Caddy", "header": "server: caddy", "priority": 2},
+  {"name": "Traefik", "header": "x-forwarded-proto", "priority": 3},
+  {"name": "HAProxy", "header": "x-served-by", "priority": 3},
+  {"name": "Cloudflare", "header": "server: cloudflare", "header": "cf-ray", "priority": 1}
+]

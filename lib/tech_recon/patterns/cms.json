@@ -1,0 +1,22 @@
+[
+  {"name": "WordPress", "url_path": "/wp-content/", "header": "x-powered-by: WordPress", "html": "wp-emoji", "cookies": "wordpress_", "priority": 1},
+  {"name": "WordPress", "url_path": "/wp-admin/", "priority": 2},
+  {"name": "WordPress", "url_path": "/wp-json/", "priority": 3},
+  {"name": "Drupal", "url_path": "/sites/default/", "header": "x-drupal", "html": "Drupal.settings", "cookies": "Drupal.visitor", "priority": 1},
+  {"name": "Drupal", "url_path": "/core/", "priority": 3},
+  {"name": "Joomla", "url_path": "/media/system/", "html": "joomla", "cookies": "joomla_user_state", "priority": 1},
+  {"name": "Joomla", "url_path": "/administrator/", "priority": 3},
+  {"name": "Magento", "url_path": "/skin/frontend/", "html": "mage/cookies.js", "cookies": "mage-", "priority": 1},
+  {"name": "Magento", "url_path": "/static/version", "priority": 3},
+  {"name": "PrestaShop", "url_path": "/img/logo-", "cookies": "PrestaShop-", "html": "prestashop", "priority": 1},
+  {"name": "Shopify", "header": "x-shopid", "cookies": "_shopify_", "html": "shopify", "priority": 1},
+  {"name": "Ghost", "url_path": "/ghost/", "header": "x-powered-by: Ghost", "priority": 1},
+  {"name": "Squarespace", "header": "x-servedby: squarespace", "html": "squarespace", "priority": 1},
+  {"name": "Wix", "html": "wix-bolt", "header": "x-wix-", "priority": 1},
+  {"name": "TYPO3", "url_path": "/typo3/", "header": "x-typo3", "html": "typo3", "priority": 1},
+  {"name": "Concrete5", "url_path": "/concrete/", "html": "concrete5", "priority": 2},
+  {"name": "Sitecore", "header": "x-sitecore", "html": "sitecore", "priority": 2},
+  {"name": "Umbraco", "url_path": "/umbraco/", "html": "umbraco", "cookies": "umbraco", "priority": 2},
+  {"name": "Laravel", "header": "x-powered-by: Laravel", "cookies": "laravel_session", "priority": 2},
+  {"name": "October CMS", "header": "x-powered-by: October CMS", "priority": 2}
+]

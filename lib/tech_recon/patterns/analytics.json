@@ -1,0 +1,17 @@
+[
+  {"name": "Google Analytics", "html": "google-analytics.com/ga.js", "html": "gtag", "html": "ga('create'", "html": "analytics.js", "priority": 1},
+  {"name": "Google Analytics 4", "html": "gtag/js?id=G-", "html": "gtag('config', 'G-", "priority": 1},
+  {"name": "Google Tag Manager", "html": "googletagmanager.com/gtm.js", "html": "gtm.start", "priority": 1},
+  {"name": "Facebook Pixel", "html": "connect.facebook.net", "html": "fbq(", "priority": 1},
+  {"name": "Hotjar", "html": "hotjar.com/hotjar-", "html": "hj(", "priority": 2},
+  {"name": "Matomo", "html": "matomo.js", "html": "piwik.js", "html": "_paq.push", "priority": 2},
+  {"name": "Mixpanel", "html": "mixpanel.com/track", "html": "mixpanel.init", "priority": 2},
+  {"name": "HubSpot", "html": "js.hs-scripts.com", "html": "hs-analytics", "priority": 2},
+  {"name": "LinkedIn Insight", "html": "snap.licdn.com/li.lms-analytics", "priority": 2},
+  {"name": "Twitter Pixel", "html": "static.ads-twitter.com/uwt.js", "priority": 2},
+  {"name": "Heap Analytics", "html": "heapanalytics.com", "html": "heap.track", "priority": 2},
+  {"name": "Amplitude", "html": "amplitude.com", "html": "amplitude.getInstance", "priority": 2},
+  {"name": "Clicky", "html": "static.getclicky.com", "html": "clicky.init", "priority": 3},
+  {"name": "Quantcast", "html": "quantserve.com/quant.js", "html": "_qevents", "priority": 3},
+  {"name": "Yandex Metrica", "html": "mc.yandex.ru/metrika", "html": "ym(", "priority": 2}
+]
