@@ -1,0 +1,7 @@
+# Lista de dominios objetivo para webrecon
+# Formato: un dominio por linea
+# Las lineas que comienzan con # son ignoradas
+
+example.com
+testphp.vulnweb.com
+hackme.com
