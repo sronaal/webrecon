@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+output/*
+!output/.gitkeep
+*.log
+.env
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.swp
+*.swo

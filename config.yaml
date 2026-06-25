@@ -1,0 +1,82 @@
+---
+# Configuracion global de webrecon
+
+general:
+  output_dir: output
+  wordlists_dir: wordlists
+  timeout: 30
+  max_threads: 10
+  verbose: false
+  quiet: false
+
+passive:
+  dns:
+    enabled: true
+    tools:
+      - dnsrecon
+      - dig
+      - dnsenum
+  subdomains:
+    enabled: true
+    tools:
+      - subfinder
+      - amass
+    use_api:
+      crtsh: true
+      virustotal: false
+      shodan: false
+  emails:
+    enabled: true
+    tool: theHarvester
+  urls:
+    enabled: true
+    tools:
+      - waybackurls
+      - gau
+  whois:
+    enabled: true
+    tool: whois
+
+tech_recon:
+  enabled: true
+  deep_detect: true
+  tools:
+    - whatweb
+    - curl
+    - openssl
+
+active:
+  port_scan:
+    enabled: true
+    ports: top-1000
+    tools:
+      - nmap
+      - masscan
+    nmap_options: -sS -sV -sC -O
+  dir_enum:
+    enabled: true
+    wordlist: /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+    tools:
+      - gobuster
+      - ffuf
+    extensions: php,asp,aspx,jsp,html,txt,zip
+  ssl:
+    enabled: true
+    tools:
+      - sslscan
+      - testssl
+
+vuln_scan:
+  enabled: true
+  level: 3
+  safe_mode: false
+  tools:
+    level1:
+      - nmap --script vuln
+      - nikto
+    level2:
+      - nuclei
+      - wpscan
+      - sqlmap
+    level3:
+      - searchsploit
