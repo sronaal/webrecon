@@ -192,6 +192,11 @@ def main():
 
     args = parser.parse_args()
 
+    if args.requirements_install:
+        from lib.installer import install_all
+        install_all()
+        sys.exit(0)
+
     if not args.targets and not args.targets_file:
         print(get_banner())
         parser.print_help()

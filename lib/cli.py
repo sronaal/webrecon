@@ -185,6 +185,13 @@ def build_parser():
         help="Also export tables as CSV"
     )
 
+    setup_group = parser.add_argument_group("SETUP")
+    setup_group.add_argument(
+        "--requirements-install",
+        action="store_true",
+        help="Install all required Kali tools and Python dependencies"
+    )
+
     config_group = parser.add_argument_group("CONFIGURATION")
     config_group.add_argument(
         "-c", "--config",
