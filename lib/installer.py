@@ -37,6 +37,8 @@ GO_TOOLS = {
     "httpx": "github.com/projectdiscovery/httpx/cmd/httpx@latest",
 }
 
+ALL_TOOLS = sorted(APT_TOOLS) + sorted(GO_TOOLS)
+
 
 def color(text: str, code: str) -> str:
     codes = {
@@ -69,13 +71,6 @@ def install_go_tool(path: str) -> bool:
     return run(["go", "install", path], timeout=300)
 
 
-def install_pip_deps(venv_python: str) -> bool:
-    req = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "requirements.txt")
-    if os.path.isfile(req):
-        return run([venv_python, "-m", "pip", "install", "-r", req], timeout=120)
-    return True
-
-
 def ensure_go() -> bool:
     if check_tool("go"):
         return True
@@ -90,85 +85,149 @@ def print_status(tool: str, success: bool):
     print(f"  [{status}] {tool}")
 
 
-def install_all():
+def validate_all() -> list[str]:
+    missing = []
+    print()
+    print(color("  Tool                      Status", "cyan"))
+    print(color("  ------------------------- ---------", "cyan"))
+
+    for label in sorted(APT_TOOLS):
+        found = check_tool(label)
+        if not found:
+            alt = label.replace("testssl.sh", "testssl")
+            if alt != label and check_tool(alt):
+                found = True
+        status = color("INSTALLED", "green") if found else color("MISSING", "red")
+        print(f"  {label:<25} {status}")
+        if not found:
+            missing.append(label)
+
+    for label in sorted(GO_TOOLS):
+        found = check_tool(label)
+        status = color("INSTALLED", "green") if found else color("MISSING", "red")
+        print(f"  {label:<25} {status}")
+        if not found:
+            missing.append(label)
+
+    print()
+    print(f"  Total: {len(ALL_TOOLS) - len(missing)}/{len(ALL_TOOLS)} installed")
+    return missing
+
+
+def install_all(auto_yes: bool = False):
     print()
     print(color("WebRecon - Requirements Installer", "cyan"))
-    print(color("=" * 45, "cyan"))
+    print(color("=" * 50, "cyan"))
     print()
 
     venv_python = sys.executable
     is_root = os.geteuid() == 0
-    total = 0
-    ok = 0
 
-    # --- apt packages ---
-    print(color("[1/4] Installing apt packages...", "yellow"))
+    # --- Phase 1: Validation ---
+    print(color("[1/4] Validating installed tools...", "yellow"))
+    missing = validate_all()
+    print()
+
+    if not missing:
+        print(f"  {color('All tools already installed!', 'green')}")
+        print()
+
+        print(color("[2/4] Installing Python dependencies...", "yellow"))
+        pip_ok = run([venv_python, "-m", "pip", "install", "-r",
+                      os.path.join(os.path.dirname(os.path.dirname(
+                          os.path.abspath(__file__))), "requirements.txt")], timeout=120)
+        print_status("requirements.txt", pip_ok)
+        print()
+
+        print(color("[3/4] Done", "yellow"))
+        print()
+        print(color("=" * 50, "cyan"))
+        print(f"  {color('Everything is up to date.', 'green')}")
+        print(color("=" * 50, "cyan"))
+        print()
+        return
+
+    # --- Phase 2: Installation plan ---
+    print(color("[2/4] Installation plan", "yellow"))
+    print(f"  Tools to install: {len(missing)}")
+    for t in missing:
+        print(f"    - {t}")
+    print()
+
+    if not auto_yes:
+        try:
+            confirm = input(f"  {color('Proceed with installation? [Y/n]: ', 'yellow')}")
+            if confirm.lower() not in ("", "y", "yes"):
+                print(f"  {color('Installation cancelled.', 'red')}")
+                return
+        except (EOFError, KeyboardInterrupt):
+            print()
+            print(f"  {color('Installation cancelled.', 'red')}")
+            return
+    print()
+
+    # --- Phase 3: Install apt packages ---
+    print(color("[3/4] Installing apt packages...", "yellow"))
     if not is_root:
-        print(f"  {color('[!]', 'yellow')} not root, skipping apt (use sudo webrecon --requirements-install)")
+        print(f"  {color('[!]', 'yellow')} not root, skipping apt (use: sudo webrecon --requirements-install)")
     else:
         run(["apt", "update", "-qq"], timeout=300)
-        for label, pkg in sorted(APT_TOOLS.items()):
-            total += 1
-            if check_tool(label):
+        for label in sorted(APT_TOOLS):
+            if label not in missing:
                 print_status(label, True)
-                ok += 1
                 continue
+            pkg = APT_TOOLS[label]
             success = install_apt(pkg)
             if not success:
                 alt = label.replace("testssl.sh", "testssl")
-                if alt != label and not check_tool(alt):
-                    pass
-                elif alt != label:
+                if alt != label and check_tool(alt):
                     success = True
             print_status(label, success)
-            if success:
-                ok += 1
     print()
 
-    # --- Go tools ---
-    print(color("[2/4] Installing Go tools...", "yellow"))
+    print(color("Installing Go tools...", "yellow"))
     has_go = ensure_go()
-    for label, path in sorted(GO_TOOLS.items()):
-        total += 1
-        if check_tool(label):
+    for label in sorted(GO_TOOLS):
+        if label not in missing:
             print_status(label, True)
-            ok += 1
             continue
+        path = GO_TOOLS[label]
         if has_go:
             success = install_go_tool(path)
         else:
             success = False
             print(f"  {color('[!]', 'yellow')} golang not available, skipping {label}")
         print_status(label, success)
-        if success:
-            ok += 1
     print()
 
-    # --- Python deps ---
-    print(color("[3/4] Installing Python dependencies...", "yellow"))
-    pip_ok = install_pip_deps(venv_python)
+    # --- Phase 4: Python dependencies ---
+    print(color("Installing Python dependencies...", "yellow"))
+    req_file = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "requirements.txt")
+    pip_ok = run([venv_python, "-m", "pip", "install", "-r", req_file], timeout=120)
     print_status("requirements.txt", pip_ok)
     print()
 
-    # --- Summary ---
-    print(color("[4/4] Verification", "yellow"))
-    failed = []
+    # --- Phase 5: Final verification ---
+    print(color("Final verification...", "yellow"))
+    still_missing = []
     for label in sorted(APT_TOOLS):
         if not check_tool(label):
             alt = label.replace("testssl.sh", "testssl")
             if not check_tool(alt):
-                failed.append(label)
+                still_missing.append(label)
     for label in sorted(GO_TOOLS):
         if not check_tool(label):
-            failed.append(label)
+            still_missing.append(label)
 
     print()
-    print(color("=" * 45, "cyan"))
-    if failed:
-        print(f"  {color(f'{len(failed)} tool(s) still missing:', 'red')}")
-        for f in failed:
+    print(color("=" * 50, "cyan"))
+    if still_missing:
+        print(f"  {color(f'{len(still_missing)} tool(s) still missing:', 'red')}")
+        for f in still_missing:
             print(f"    - {f}")
+        print(f"  {color('Try installing manually or with sudo.', 'yellow')}")
     else:
         print(f"  {color('All tools installed successfully!', 'green')}")
-    print(color("=" * 45, "cyan"))
+    print(color("=" * 50, "cyan"))
     print()

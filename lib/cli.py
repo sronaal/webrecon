@@ -191,6 +191,11 @@ def build_parser():
         action="store_true",
         help="Install all required Kali tools and Python dependencies"
     )
+    setup_group.add_argument(
+        "-y", "--yes",
+        action="store_true",
+        help="Skip confirmation prompt (use with --requirements-install)"
+    )
 
     config_group = parser.add_argument_group("CONFIGURATION")
     config_group.add_argument(

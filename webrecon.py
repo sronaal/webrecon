@@ -194,7 +194,7 @@ def main():
 
     if args.requirements_install:
         from lib.installer import install_all
-        install_all()
+        install_all(auto_yes=args.yes)
         sys.exit(0)
 
     if not args.targets and not args.targets_file:
